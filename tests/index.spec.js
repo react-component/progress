@@ -266,4 +266,12 @@ describe('Progress', () => {
     expect(container.firstChild).toMatchSnapshot();
     unmount();
   });
+
+  it('Circle should not produce NaN transform when gapPosition is undefined with gapDegree', () => {
+    const { container } = render(<Circle percent={50} gapDegree={70} gapPosition={undefined} />);
+    const rail = container.querySelector('.rc-progress-circle-rail');
+    const path = container.querySelector('.rc-progress-circle-path');
+    expect(rail.style.transform).toBe('rotate(125deg)');
+    expect(path.style.transform).toBe('rotate(125deg)');
+  });
 });
