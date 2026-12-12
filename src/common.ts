@@ -13,11 +13,15 @@ export const defaultProps: Partial<ProgressProps> = {
   loading: false,
 };
 
-export const useTransitionDuration = (): SVGPathElement[] => {
+export const useTransitionDuration = (skipDurationUpdates = false): SVGPathElement[] => {
   const pathsRef = useRef<SVGPathElement[]>([]);
   const prevTimeStamp = useRef(null);
 
   useEffect(() => {
+    if (skipDurationUpdates) {
+      return;
+    }
+
     const now = Date.now();
     let updated = false;
 

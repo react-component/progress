@@ -34,7 +34,9 @@ const Line: React.FC<ProgressProps> = (props) => {
   const percentList = Array.isArray(percent) ? percent : [percent];
   const strokeColorList = Array.isArray(strokeColor) ? strokeColor : [strokeColor];
 
-  const paths = useTransitionDuration();
+  const paths = useTransitionDuration(
+    Boolean(transition || styles.track?.transition || styles.track?.transitionDuration),
+  );
 
   const center = strokeWidth / 2;
   const right = 100 - strokeWidth / 2;

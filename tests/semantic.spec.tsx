@@ -49,6 +49,17 @@ describe('Semantic', () => {
     expect(line).toHaveAttribute('aria-valuenow', '25');
   });
 
+  it('does not replace a custom line transition duration', () => {
+    const { container, rerender } = render(<Line percent={25} transition="stroke 1.2s linear" />);
+    const track = container.querySelector<SVGPathElement>('.rc-progress-line-path');
+
+    expect(track?.getAttribute('style')).not.toContain('transition-duration:');
+
+    rerender(<Line percent={50} styles={{ track: { transitionDuration: '1.4s' } }} />);
+
+    expect(track?.style.transitionDuration).toBe('1.4s');
+  });
+
   describe('Circle', () => {
     function test(
       name: string,
