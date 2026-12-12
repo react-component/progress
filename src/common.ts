@@ -13,15 +13,15 @@ export const defaultProps: Partial<ProgressProps> = {
   loading: false,
 };
 
-export const useTransitionDuration = (skipDurationUpdates = false): SVGPathElement[] => {
+export const useTransitionDuration = (
+  skipDurationUpdates = false,
+  customDuration?: string,
+): SVGPathElement[] => {
   const pathsRef = useRef<SVGPathElement[]>([]);
   const prevTimeStamp = useRef(null);
+  const appliedDurations = useRef(new WeakMap<SVGPathElement, string>());
 
   useEffect(() => {
-    if (skipDurationUpdates) {
-      return;
-    }
-
     const now = Date.now();
     let updated = false;
 
@@ -30,13 +30,22 @@ export const useTransitionDuration = (skipDurationUpdates = false): SVGPathEleme
         return;
       }
 
-      updated = true;
       const pathStyle = path.style;
-      pathStyle.transitionDuration = '.3s, .3s, .3s, .06s';
-
-      if (prevTimeStamp.current && now - prevTimeStamp.current < 100) {
-        pathStyle.transitionDuration = '0s, 0s';
+      if (skipDurationUpdates) {
+        if (
+          customDuration === undefined &&
+          pathStyle.transitionDuration === appliedDurations.current.get(path)
+        ) {
+          pathStyle.removeProperty('transition-duration');
+        }
+        appliedDurations.current.delete(path);
+        return;
       }
+
+      updated = true;
+      const rapidUpdate = prevTimeStamp.current && now - prevTimeStamp.current < 100;
+      pathStyle.transitionDuration = rapidUpdate ? '0s, 0s' : '.3s, .3s, .3s, .06s';
+      appliedDurations.current.set(path, pathStyle.transitionDuration);
     });
 
     if (updated) {

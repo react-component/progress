@@ -60,6 +60,29 @@ describe('Semantic', () => {
     expect(track?.style.transitionDuration).toBe('1.4s');
   });
 
+  it('clears a line duration that was set before a custom transition', () => {
+    const transition =
+      'stroke-dashoffset 0.3s ease 0s, stroke-dasharray .3s ease 0s, stroke 0.3s linear';
+    const clock = jest.spyOn(Date, 'now').mockReturnValue(1000);
+    try {
+      const { container, rerender } = render(<Line percent={25} />);
+      const track = container.querySelector<SVGPathElement>('.rc-progress-line-path');
+
+      rerender(<Line percent={35} />);
+      expect(track?.style.transitionDuration).toBe('0s, 0s');
+      rerender(<Line percent={50} styles={{ track: { transition } }} />);
+      expect(track?.style.transitionDuration).toBe('');
+
+      rerender(<Line percent={75} />);
+      rerender(
+        <Line percent={90} styles={{ track: { transition, transitionDuration: '0s, 0s' } }} />,
+      );
+      expect(track?.style.transitionDuration).toBe('0s, 0s');
+    } finally {
+      clock.mockRestore();
+    }
+  });
+
   describe('Circle', () => {
     function test(
       name: string,

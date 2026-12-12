@@ -36,6 +36,7 @@ const Line: React.FC<ProgressProps> = (props) => {
 
   const paths = useTransitionDuration(
     Boolean(transition || styles.track?.transition || styles.track?.transitionDuration),
+    styles.track?.transitionDuration,
   );
 
   const center = strokeWidth / 2;
