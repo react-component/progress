@@ -60,7 +60,7 @@ describe('Semantic', () => {
     expect(track?.style.transitionDuration).toBe('1.4s');
   });
 
-  it('clears a line duration that was set before a custom transition', () => {
+  it('restores the custom transition after a rapid default line update', () => {
     const transition =
       'stroke-dashoffset 0.3s ease 0s, stroke-dasharray .3s ease 0s, stroke 0.3s linear';
     const clock = jest.spyOn(Date, 'now').mockReturnValue(1000);
@@ -70,8 +70,13 @@ describe('Semantic', () => {
 
       rerender(<Line percent={35} />);
       expect(track?.style.transitionDuration).toBe('0s, 0s');
-      rerender(<Line percent={50} styles={{ track: { transition } }} />);
-      expect(track?.style.transitionDuration).toBe('');
+      const restore = jest.spyOn(track!.style, 'transition', 'set');
+      try {
+        rerender(<Line percent={50} styles={{ track: { transition } }} />);
+        expect(restore).toHaveBeenCalledWith(transition);
+      } finally {
+        restore.mockRestore();
+      }
 
       rerender(<Line percent={75} />);
       rerender(

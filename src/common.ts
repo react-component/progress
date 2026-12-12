@@ -14,7 +14,7 @@ export const defaultProps: Partial<ProgressProps> = {
 };
 
 export const useTransitionDuration = (
-  skipDurationUpdates = false,
+  customTransition?: string,
   customDuration?: string,
 ): SVGPathElement[] => {
   const pathsRef = useRef<SVGPathElement[]>([]);
@@ -31,12 +31,15 @@ export const useTransitionDuration = (
       }
 
       const pathStyle = path.style;
-      if (skipDurationUpdates) {
+      if (customTransition !== undefined || customDuration !== undefined) {
         if (
           customDuration === undefined &&
           pathStyle.transitionDuration === appliedDurations.current.get(path)
         ) {
           pathStyle.removeProperty('transition-duration');
+          if (customTransition !== undefined) {
+            pathStyle.transition = customTransition;
+          }
         }
         appliedDurations.current.delete(path);
         return;
