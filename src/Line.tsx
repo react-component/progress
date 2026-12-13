@@ -29,8 +29,10 @@ const Line: React.FC<ProgressProps> = (props) => {
 
   const mergedId = useId(id);
 
-  // eslint-disable-next-line no-param-reassign
+  // Circle-only options can be present when sharing ProgressProps.
   delete restProps.gapPosition;
+  delete restProps.gapDegree;
+  delete restProps.steps;
   const percentList = Array.isArray(percent) ? percent : [percent];
   const strokeColorList = Array.isArray(strokeColor) ? strokeColor : [strokeColor];
 
