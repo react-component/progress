@@ -3,6 +3,23 @@ import { render } from '@testing-library/react';
 import { Circle, Line, type ProgressProps } from '../src';
 
 describe('Semantic', () => {
+  it('keeps circle options off the Line SVG when sharing props', () => {
+    const props: ProgressProps = {
+      gapDegree: 75,
+      gapPosition: 'top',
+      steps: { count: 4, gap: 2 },
+      'aria-label': 'Upload',
+    };
+    const { container } = render(<Line {...props} data-testid="line" />);
+    const svg = container.querySelector('svg');
+
+    expect(svg).not.toHaveAttribute('gapDegree');
+    expect(svg).not.toHaveAttribute('gapPosition');
+    expect(svg).not.toHaveAttribute('steps');
+    expect(svg).toHaveAttribute('aria-label', 'Upload');
+    expect(svg).toHaveAttribute('data-testid', 'line');
+  });
+
   it('hides decorative SVGs and supports explicit progress semantics', () => {
     const { container } = render(
       <>
