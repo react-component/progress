@@ -22,6 +22,28 @@ describe('Circle.conic', () => {
     expect(asFragment()).toMatchSnapshot();
   });
 
+  it('uses a separate mask for each gradient segment in one circle', () => {
+    const { container } = render(
+      <Circle
+        id="upload"
+        percent={[25, 50]}
+        strokeColor={[
+          { '0%': 'red', '100%': 'orange' },
+          { '0%': 'green', '100%': 'blue' },
+        ]}
+      />,
+    );
+
+    const masks = container.querySelectorAll('mask');
+    const tracks = container.querySelectorAll('foreignObject');
+    expect(masks).toHaveLength(2);
+    expect(tracks).toHaveLength(2);
+    expect(masks[0].id).not.toBe(masks[1].id);
+    tracks.forEach((track, index) => {
+      expect(track.getAttribute('mask')).toBe(`url(#${masks[index].id})`);
+    });
+  });
+
   it('gapDegree', () => {
     const { asFragment } = render(
       <Circle
