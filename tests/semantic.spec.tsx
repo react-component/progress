@@ -3,6 +3,23 @@ import { render } from '@testing-library/react';
 import { Circle, Line, type ProgressProps } from '../src';
 
 describe('Semantic', () => {
+  it('keeps circle options off the Line SVG when sharing props', () => {
+    const props: ProgressProps = {
+      gapDegree: 75,
+      gapPosition: 'top',
+      steps: { count: 4, gap: 2 },
+      'aria-label': 'Upload',
+    };
+    const { container } = render(<Line {...props} data-testid="line" />);
+    const svg = container.querySelector('svg');
+
+    expect(svg).not.toHaveAttribute('gapDegree');
+    expect(svg).not.toHaveAttribute('gapPosition');
+    expect(svg).not.toHaveAttribute('steps');
+    expect(svg).toHaveAttribute('aria-label', 'Upload');
+    expect(svg).toHaveAttribute('data-testid', 'line');
+  });
+
   it('hides decorative SVGs and supports explicit progress semantics', () => {
     const { container } = render(
       <>
@@ -85,6 +102,37 @@ describe('Semantic', () => {
       expect(track?.style.transitionDuration).toBe('0s, 0s');
     } finally {
       clock.mockRestore();
+    }
+  });
+
+  it.each([
+    ['stroke 1s', undefined],
+    ['stroke 3s', '2s'],
+  ])('preserves fresh transition styles after updating to %s and %s', (transition, duration) => {
+    const line = (value: string, transitionDuration: string | undefined) => (
+      <Line
+        percent={40}
+        transition={value}
+        styles={{
+          track: {
+            ...(transitionDuration === undefined ? {} : { transitionDuration }),
+            transitionDelay: '400ms',
+          },
+        }}
+      />
+    );
+    const initial = render(line('stroke 1s', '2s'));
+    const track = ({ container }: typeof initial) =>
+      container.querySelector<SVGPathElement>('.rc-progress-line-path')!.style;
+    const apply = jest.spyOn(track(initial), 'setProperty');
+    try {
+      initial.rerender(line(transition, duration));
+      expect(apply).toHaveBeenCalledWith('transition-delay', '400ms');
+      const fresh = render(line(transition, duration));
+      expect(track(initial).transitionDuration).toBe(track(fresh).transitionDuration);
+      expect(track(initial).transitionDelay).toBe(track(fresh).transitionDelay);
+    } finally {
+      apply.mockRestore();
     }
   });
 

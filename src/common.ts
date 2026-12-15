@@ -1,4 +1,4 @@
-import { useRef, useEffect } from 'react';
+import { useRef, useEffect, type CSSProperties } from 'react';
 import type { ProgressProps } from './interface';
 
 export const defaultProps: Partial<ProgressProps> = {
@@ -16,6 +16,7 @@ export const defaultProps: Partial<ProgressProps> = {
 export const useTransitionDuration = (
   customTransition?: string,
   customDuration?: string,
+  lineTrackStyle?: CSSProperties,
 ): SVGPathElement[] => {
   const pathsRef = useRef<SVGPathElement[]>([]);
   const prevTimeStamp = useRef(null);
@@ -32,7 +33,21 @@ export const useTransitionDuration = (
 
       const pathStyle = path.style;
       if (customTransition !== undefined || customDuration !== undefined) {
-        if (
+        if (customTransition !== undefined && lineTrackStyle) {
+          pathStyle.transition = customTransition;
+          for (const [name, value] of Object.entries(lineTrackStyle)) {
+            if (
+              name !== 'transition' &&
+              name.startsWith('transition') &&
+              typeof value === 'string'
+            ) {
+              pathStyle.setProperty(
+                name.replace(/[A-Z]/g, (letter) => `-${letter.toLowerCase()}`),
+                value,
+              );
+            }
+          }
+        } else if (
           customDuration === undefined &&
           pathStyle.transitionDuration === appliedDurations.current.get(path)
         ) {
