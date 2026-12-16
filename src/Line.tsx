@@ -83,7 +83,7 @@ const Line: React.FC<ProgressProps> = (props) => {
               : 1;
         const pathStyle: React.CSSProperties = {
           strokeDasharray: `${ptg * dashPercent}px, 100px`,
-          strokeDashoffset: `-${stackPtg}px`,
+          strokeDashoffset: `-${stackPtg * dashPercent}px`,
           transition:
             transition ||
             'stroke-dashoffset 0.3s ease 0s, stroke-dasharray .3s ease 0s, stroke 0.3s linear',

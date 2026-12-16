@@ -4,6 +4,23 @@ import { Circle, Line } from '../src';
 
 describe('Progress', () => {
   describe('Line', () => {
+    it.each([
+      ['round', '-81px', '-85.5px'],
+      ['square', '-85.5px', '-90.25px'],
+      ['butt', '-90px', '-95px'],
+    ])(
+      'places stacked %s tracks in the same units as their lengths',
+      (strokeLinecap, second, third) => {
+        const { container } = render(
+          <Line percent={[90, 5, 5]} strokeLinecap={strokeLinecap} strokeWidth={10} />,
+        );
+        const [, secondTrack, thirdTrack] = container.querySelectorAll('.rc-progress-line-path');
+
+        expect(secondTrack.style.strokeDashoffset).toBe(second);
+        expect(thirdTrack.style.strokeDashoffset).toBe(third);
+      },
+    );
+
     it('change with animation', () => {
       function Demo() {
         const [percent, setPercent] = React.useState('0');
