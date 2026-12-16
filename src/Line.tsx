@@ -40,6 +40,9 @@ const Line: React.FC<ProgressProps> = (props) => {
 
   const center = strokeWidth / 2;
   const right = 100 - strokeWidth / 2;
+  const roundedPathLength = right - center;
+  const roundedTailStart = Math.max(0, roundedPathLength - center);
+  const roundedTailScale = (roundedPathLength - roundedTailStart) / (100 - roundedTailStart);
   const pathString = `M ${strokeLinecap === 'round' ? center : 0},${center}
          L ${strokeLinecap === 'round' ? right : 100},${center}`;
   const viewBoxString = `0 0 100 ${strokeWidth}`;
@@ -81,9 +84,14 @@ const Line: React.FC<ProgressProps> = (props) => {
             : strokeLinecap === 'square'
               ? 1 - strokeWidth / 2 / 100
               : 1;
+        const dashOffset =
+          strokeLinecap === 'round' && stackPtg > roundedTailStart && stackPtg < 100
+            ? roundedTailStart + (stackPtg - roundedTailStart) * roundedTailScale
+            : stackPtg;
+        const isEmptyStackedTrack = !loading && percentList.length > 1 && ptg === 0;
         const pathStyle: React.CSSProperties = {
           strokeDasharray: `${ptg * dashPercent}px, 100px`,
-          strokeDashoffset: `-${stackPtg * dashPercent}px`,
+          strokeDashoffset: `-${dashOffset}px`,
           transition:
             transition ||
             'stroke-dashoffset 0.3s ease 0s, stroke-dasharray .3s ease 0s, stroke 0.3s linear',
@@ -96,7 +104,7 @@ const Line: React.FC<ProgressProps> = (props) => {
             key={index}
             className={clsx(`${prefixCls}-line-path`, classNames.track)}
             d={pathString}
-            strokeLinecap={strokeLinecap}
+            strokeLinecap={isEmptyStackedTrack ? 'butt' : strokeLinecap}
             stroke={color as string}
             strokeWidth={strokeWidth}
             fillOpacity="0"
