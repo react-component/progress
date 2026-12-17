@@ -101,7 +101,7 @@ const Circle: React.FC<ProgressProps> = (props) => {
             ptg={ptg}
             radius={radius}
             prefixCls={prefixCls}
-            gradientId={gradientId}
+            gradientId={index === 0 ? gradientId : `${gradientId}-${index}`}
             className={classNames.track}
             style={{ ...circleStyleForStack, ...indeterminateStyleProps, ...styles.track }}
             strokeLinecap={mergedStrokeLinecap}
