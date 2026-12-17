@@ -36,7 +36,14 @@ const Line: React.FC<ProgressProps> = (props) => {
   const percentList = Array.isArray(percent) ? percent : [percent];
   const strokeColorList = Array.isArray(strokeColor) ? strokeColor : [strokeColor];
 
-  const paths = useTransitionDuration();
+  const defaultTransition =
+    'stroke-dashoffset 0.3s ease 0s, stroke-dasharray .3s ease 0s, stroke 0.3s linear';
+  const trackStyle = styles.track;
+  const trackTransition = Object.prototype.hasOwnProperty.call(trackStyle ?? {}, 'transition');
+  const customTransition = trackTransition
+    ? (trackStyle?.transition ?? '')
+    : transition || (trackStyle?.transitionDuration !== undefined ? defaultTransition : undefined);
+  const paths = useTransitionDuration(customTransition, trackStyle);
 
   const center = strokeWidth / 2;
   const right = 100 - strokeWidth / 2;
@@ -84,9 +91,7 @@ const Line: React.FC<ProgressProps> = (props) => {
         const pathStyle: React.CSSProperties = {
           strokeDasharray: `${ptg * dashPercent}px, 100px`,
           strokeDashoffset: `-${stackPtg}px`,
-          transition:
-            transition ||
-            'stroke-dashoffset 0.3s ease 0s, stroke-dasharray .3s ease 0s, stroke 0.3s linear',
+          transition: transition || defaultTransition,
           ...indeterminateStyleProps,
         };
         const color = strokeColorList[index] || strokeColorList[strokeColorList.length - 1];

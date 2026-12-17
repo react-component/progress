@@ -66,6 +66,111 @@ describe('Semantic', () => {
     expect(line).toHaveAttribute('aria-valuenow', '25');
   });
 
+  it('does not replace a custom line transition duration', () => {
+    const { container, rerender } = render(<Line percent={25} transition="stroke 1.2s linear" />);
+    const track = container.querySelector<SVGPathElement>('.rc-progress-line-path');
+
+    expect(track?.getAttribute('style')).not.toContain('transition-duration:');
+
+    rerender(<Line percent={50} styles={{ track: { transitionDuration: '1.4s' } }} />);
+
+    expect(track?.style.transitionDuration).toBe('1.4s');
+  });
+
+  it('restores the custom transition after a rapid default line update', () => {
+    const transition =
+      'stroke-dashoffset 0.3s ease 0s, stroke-dasharray .3s ease 0s, stroke 0.3s linear';
+    const clock = jest.spyOn(Date, 'now').mockReturnValue(1000);
+    try {
+      const { container, rerender } = render(<Line percent={25} />);
+      const track = container.querySelector<SVGPathElement>('.rc-progress-line-path');
+
+      rerender(<Line percent={35} />);
+      expect(track?.style.transitionDuration).toBe('0s, 0s');
+      const restore = jest.spyOn(track!.style, 'transition', 'set');
+      try {
+        rerender(<Line percent={50} styles={{ track: { transition } }} />);
+        expect(restore).toHaveBeenCalledWith(transition);
+      } finally {
+        restore.mockRestore();
+      }
+
+      rerender(<Line percent={75} />);
+      rerender(
+        <Line percent={90} styles={{ track: { transition, transitionDuration: '0s, 0s' } }} />,
+      );
+      expect(track?.style.transitionDuration).toBe('0s, 0s');
+    } finally {
+      clock.mockRestore();
+    }
+  });
+
+  it.each([
+    ['stroke 1s', undefined],
+    ['stroke 3s', '2s'],
+  ])('preserves fresh transition styles after updating to %s and %s', (transition, duration) => {
+    const line = (value: string, transitionDuration: string | undefined) => (
+      <Line
+        percent={40}
+        transition={value}
+        styles={{
+          track: {
+            ...(transitionDuration === undefined ? {} : { transitionDuration }),
+            transitionDelay: '400ms',
+          },
+        }}
+      />
+    );
+    const initial = render(line('stroke 1s', '2s'));
+    const track = ({ container }: typeof initial) =>
+      container.querySelector<SVGPathElement>('.rc-progress-line-path')!.style;
+    const apply = jest.spyOn(track(initial), 'setProperty');
+    try {
+      initial.rerender(line(transition, duration));
+      expect(apply).toHaveBeenCalledWith('transition-delay', '400ms');
+      const fresh = render(line(transition, duration));
+      expect(track(initial).transitionDuration).toBe(track(fresh).transitionDuration);
+      expect(track(initial).transitionDelay).toBe(track(fresh).transitionDelay);
+    } finally {
+      apply.mockRestore();
+    }
+  });
+
+  it.each(['prop', 'track'])(
+    'preserves an explicit duration when removing the %s transition',
+    (source) => {
+      const styles = { track: { transitionDuration: '2s', transitionDelay: '400ms' } };
+      const { container, rerender } = render(
+        <Line
+          transition={source === 'prop' ? 'stroke 1s' : undefined}
+          styles={{
+            track: {
+              ...styles.track,
+              ...(source === 'track' ? { transition: 'stroke 1s' } : {}),
+            },
+          }}
+        />,
+      );
+      const track = container.querySelector<SVGPathElement>('.rc-progress-line-path')!;
+
+      rerender(<Line styles={styles} />);
+      expect(track.style.transitionDuration).toBe('2s');
+      expect(track.style.transitionDelay).toBe('400ms');
+    },
+  );
+
+  it.each(['', undefined])(
+    'does not restore an explicitly cleared track transition (%s)',
+    (transition) => {
+      const { container, rerender } = render(<Line transition="stroke 1s" />);
+      const track = container.querySelector<SVGPathElement>('.rc-progress-line-path')!;
+
+      rerender(<Line transition="stroke 1s" styles={{ track: { transition } }} />);
+      expect(track.style.transition).toBe('');
+      expect(track.style.transitionDuration).toBe('');
+    },
+  );
+
   describe('Circle', () => {
     function test(
       name: string,
