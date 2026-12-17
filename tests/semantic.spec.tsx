@@ -136,6 +136,41 @@ describe('Semantic', () => {
     }
   });
 
+  it.each(['prop', 'track'])(
+    'preserves an explicit duration when removing the %s transition',
+    (source) => {
+      const styles = { track: { transitionDuration: '2s', transitionDelay: '400ms' } };
+      const { container, rerender } = render(
+        <Line
+          transition={source === 'prop' ? 'stroke 1s' : undefined}
+          styles={{
+            track: {
+              ...styles.track,
+              ...(source === 'track' ? { transition: 'stroke 1s' } : {}),
+            },
+          }}
+        />,
+      );
+      const track = container.querySelector<SVGPathElement>('.rc-progress-line-path')!;
+
+      rerender(<Line styles={styles} />);
+      expect(track.style.transitionDuration).toBe('2s');
+      expect(track.style.transitionDelay).toBe('400ms');
+    },
+  );
+
+  it.each(['', undefined])(
+    'does not restore an explicitly cleared track transition (%s)',
+    (transition) => {
+      const { container, rerender } = render(<Line transition="stroke 1s" />);
+      const track = container.querySelector<SVGPathElement>('.rc-progress-line-path')!;
+
+      rerender(<Line transition="stroke 1s" styles={{ track: { transition } }} />);
+      expect(track.style.transition).toBe('');
+      expect(track.style.transitionDuration).toBe('');
+    },
+  );
+
   describe('Circle', () => {
     function test(
       name: string,
