@@ -21,12 +21,12 @@ export const getCircleStyle = (
   const positionDeg =
     gapDegree === 0
       ? 0
-      : {
+      : ({
           bottom: 0,
           top: 180,
           left: 90,
           right: -90,
-        }[gapPosition];
+        }[gapPosition || 'bottom'] ?? 0);
 
   let strokeDashoffset = ((100 - percent) / 100) * perimeterWithoutGap;
   // Fix percent accuracy when strokeLinecap is round
