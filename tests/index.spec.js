@@ -55,6 +55,16 @@ describe('Progress', () => {
   });
 
   describe('Circle', () => {
+    it('keeps step rotations finite with a full 360 degree gap', () => {
+      const { container } = render(<Circle steps={4} gapDegree={360} percent={50} />);
+      const paths = container.querySelectorAll('.rc-progress-circle-path');
+
+      expect(paths).toHaveLength(4);
+      paths.forEach(path => {
+        expect(path.style.transform).toBe('rotate(270deg)');
+      });
+    });
+
     it('change with animation', () => {
       function Demo() {
         const [percent, setPercent] = React.useState('0');
