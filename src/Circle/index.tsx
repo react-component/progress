@@ -126,10 +126,12 @@ const Circle: React.FC<ProgressProps> = (props) => {
     // only show the first percent when pass steps
     const current = Math.round(stepCount * (percentList[0] / 100));
     const stepPtg = 100 / stepCount;
+    // An explicit track stroke should paint the arcs directly.
+    const stepColor = styles.track?.stroke || strokeColorList[0];
 
     let stackPtg = 0;
     const segments = new Array(stepCount).fill(null).map<React.ReactNode>((_, index) => {
-      const color = index <= current - 1 ? strokeColorList[0] : railColor;
+      const color = index <= current - 1 ? stepColor : railColor;
       const stroke = color && typeof color === 'object' ? '#FFF' : undefined;
       const circleStyleForStack = getCircleStyle(
         perimeter,
@@ -167,7 +169,6 @@ const Circle: React.FC<ProgressProps> = (props) => {
     });
 
     // Paint completed steps through one mask so the gradient spans the full circle.
-    const stepColor = strokeColorList[0];
     if (current > 0 && stepColor && typeof stepColor === 'object') {
       return (
         <>

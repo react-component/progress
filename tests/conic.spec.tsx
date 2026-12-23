@@ -24,6 +24,20 @@ describe('Circle.conic', () => {
     expect(container.querySelectorAll('svg > circle')).toHaveLength(4);
   });
 
+  it('paints an explicit track stroke directly instead of masking it', () => {
+    const { container } = render(
+      <Circle
+        steps={4}
+        percent={50}
+        strokeColor={{ '0%': 'red', '100%': 'blue' }}
+        styles={{ track: { stroke: 'black' } }}
+      />,
+    );
+    const steps = container.querySelectorAll('svg > circle');
+    expect(steps).toHaveLength(4);
+    steps.forEach((step) => expect(step).toHaveStyle({ stroke: 'black' }));
+  });
+
   it('should work', () => {
     const { asFragment } = render(
       <Circle
