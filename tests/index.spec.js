@@ -4,6 +4,60 @@ import { Circle, Line } from '../src';
 
 describe('Progress', () => {
   describe('Line', () => {
+    it.each(['round', 'square', 'butt'])(
+      'preserves the position of ordinary stacked %s tracks',
+      (strokeLinecap) => {
+        const { container } = render(
+          <Line percent={[25, 25, 50]} strokeLinecap={strokeLinecap} strokeWidth={10} />,
+        );
+        const [, secondTrack, thirdTrack] = container.querySelectorAll('.rc-progress-line-path');
+
+        expect(secondTrack.style.strokeDashoffset).toBe('-25px');
+        expect(thirdTrack.style.strokeDashoffset).toBe('-50px');
+      },
+    );
+
+    it.each(['round', 'square', 'butt'])(
+      'keeps late stacked %s tracks separately visible',
+      (strokeLinecap) => {
+        const { container } = render(
+          <Line percent={[90, 5, 5]} strokeLinecap={strokeLinecap} strokeWidth={10} />,
+        );
+        const [, secondTrack, thirdTrack] = container.querySelectorAll('.rc-progress-line-path');
+        const [second, third] = [secondTrack, thirdTrack].map(
+          (track) => -parseFloat(track.style.strokeDashoffset),
+        );
+        const pathLength = strokeLinecap === 'round' ? 90 : 100;
+
+        expect(second).toBeGreaterThanOrEqual(85);
+        expect(third).toBeGreaterThan(second);
+        expect(third).toBeLessThan(pathLength);
+      },
+    );
+
+    it.each(['round', 'square'])(
+      'hides zero-length stacked %s tracks and restores their cap when active',
+      (strokeLinecap) => {
+        const { container, rerender } = render(
+          <Line percent={[95, 0]} strokeLinecap={strokeLinecap} strokeWidth={10} />,
+        );
+        const [firstTrack, secondTrack] = container.querySelectorAll('.rc-progress-line-path');
+
+        expect(firstTrack).toHaveAttribute('stroke-linecap', strokeLinecap);
+        expect(secondTrack).toHaveAttribute('stroke-linecap', 'butt');
+
+        rerender(<Line percent={[95, 5]} strokeLinecap={strokeLinecap} strokeWidth={10} />);
+
+        expect(secondTrack).toHaveAttribute('stroke-linecap', strokeLinecap);
+        expect(secondTrack.style.transition).toContain('stroke-dasharray');
+
+        rerender(<Line percent={[95, 0]} strokeLinecap={strokeLinecap} strokeWidth={10} loading />);
+
+        expect(secondTrack).toHaveAttribute('stroke-linecap', strokeLinecap);
+        expect(secondTrack.style.animation).toContain('indeterminate-animate');
+      },
+    );
+
     it('change with animation', () => {
       function Demo() {
         const [percent, setPercent] = React.useState('0');
