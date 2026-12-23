@@ -3,7 +3,7 @@ import { clsx } from 'clsx';
 import { useId } from '@rc-component/util';
 import { defaultProps, useTransitionDuration } from '../common';
 import type { ProgressProps } from '../interface';
-import PtgCircle from './PtgCircle';
+import PtgCircle, { CircleGradient } from './PtgCircle';
 import { VIEW_BOX_SIZE, getCircleStyle } from './util';
 import getIndeterminateCircle from '../utils/getIndeterminateCircle';
 
@@ -126,11 +126,12 @@ const Circle: React.FC<ProgressProps> = (props) => {
     // only show the first percent when pass steps
     const current = Math.round(stepCount * (percentList[0] / 100));
     const stepPtg = 100 / stepCount;
+    // An explicit track stroke should paint the arcs directly.
+    const stepColor = styles.track?.stroke || strokeColorList[0];
 
     let stackPtg = 0;
-    return new Array(stepCount).fill(null).map<React.ReactNode>((_, index) => {
-      const color = index <= current - 1 ? strokeColorList[0] : railColor;
-      const stroke = color && typeof color === 'object' ? `url(#${gradientId})` : undefined;
+    const segments = new Array(stepCount).fill(null).map<React.ReactNode>((_, index) => {
+      const color = index <= current - 1 ? stepColor : railColor;
       const circleStyleForStack = getCircleStyle(
         perimeter,
         perimeterWithoutGap,
@@ -155,7 +156,6 @@ const Circle: React.FC<ProgressProps> = (props) => {
           r={radius}
           cx={halfSize}
           cy={halfSize}
-          stroke={stroke}
           strokeWidth={strokeWidth}
           opacity={1}
           style={{ ...circleStyleForStack, ...styles.track }}
@@ -165,6 +165,35 @@ const Circle: React.FC<ProgressProps> = (props) => {
         />
       );
     });
+
+    if (current > 0 && stepColor && typeof stepColor === 'object') {
+      const stepsId = `${gradientId}-steps`;
+      const backdrop = (
+        <rect width="100%" height="100%" fill="black" fillOpacity={1} stroke="none" />
+      );
+      return (
+        <>
+          <CircleGradient
+            color={stepColor}
+            gradientId={gradientId}
+            size={VIEW_BOX_SIZE}
+            gapDegree={gapDegree}
+          >
+            {/* Only mask in arcs that inherit their stroke. A CSS override paints
+                identically in both layers, so even translucent strokes cancel out. */}
+            {backdrop}
+            <use href={`#${stepsId}`} stroke="white" />
+            <g style={{ mixBlendMode: 'difference' }}>
+              {backdrop}
+              <use href={`#${stepsId}`} stroke="none" />
+            </g>
+          </CircleGradient>
+          <g id={stepsId}>{segments.slice(0, current)}</g>
+          {segments.slice(current)}
+        </>
+      );
+    }
+    return segments;
   };
 
   return (

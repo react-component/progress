@@ -67,6 +67,22 @@ const PtgCircle = React.forwardRef<SVGCircleElement, ColorGradientProps>((props,
     return circleNode;
   }
 
+  return (
+    <CircleGradient color={color} gradientId={gradientId} size={size} gapDegree={gapDegree}>
+      {circleNode}
+    </CircleGradient>
+  );
+});
+
+export function CircleGradient({
+  children,
+  color,
+  gradientId,
+  size,
+  gapDegree,
+}: React.PropsWithChildren<
+  Pick<ColorGradientProps, 'gradientId' | 'size' | 'gapDegree'> & { color: StrokeColorObject }
+>) {
   const maskId = `${gradientId}-conic`;
 
   const fromDeg = gapDegree ? `${180 + gapDegree / 2}deg` : '0deg';
@@ -88,7 +104,7 @@ const PtgCircle = React.forwardRef<SVGCircleElement, ColorGradientProps>((props,
 
   return (
     <>
-      <mask id={maskId}>{circleNode}</mask>
+      <mask id={maskId}>{children}</mask>
       <foreignObject x={0} y={0} width={size} height={size} mask={`url(#${maskId})`}>
         <Block bg={linearColorBg}>
           <Block bg={conicColorBg} />
@@ -96,7 +112,7 @@ const PtgCircle = React.forwardRef<SVGCircleElement, ColorGradientProps>((props,
       </foreignObject>
     </>
   );
-});
+}
 
 if (process.env.NODE_ENV !== 'production') {
   PtgCircle.displayName = 'PtgCircle';
