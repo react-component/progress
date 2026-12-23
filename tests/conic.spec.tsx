@@ -22,6 +22,30 @@ describe('Circle.conic', () => {
     expect(asFragment()).toMatchSnapshot();
   });
 
+  it.each([true, false])('only renders color stops when conic is %s', (conic) => {
+    const { container } = render(
+      <Circle percent={75} strokeColor={{ conic, '0%': 'green', '100%': 'blue' }} />,
+    );
+    const [linear, angular] = container.querySelectorAll('foreignObject div');
+    expect(linear.getAttribute('style')).toContain('linear-gradient(to top, green 0%, blue 100%)');
+    expect(angular.getAttribute('style')).toContain(
+      'conic-gradient(from 0deg, green 0%, blue 100%)',
+    );
+  });
+
+  it('sorts percentage stops numerically before applying the gap', () => {
+    const { container } = render(
+      <Circle
+        percent={100}
+        gapDegree={90}
+        strokeColor={{ '100%': 'blue', '20%': 'red', '0%': 'green' }}
+      />,
+    );
+    const [linear, angular] = container.querySelectorAll('foreignObject div');
+    expect(linear.getAttribute('style')).toContain('green 0%, red 20%, blue 100%');
+    expect(angular.getAttribute('style')).toContain('green 0%, red 15%, blue 75%');
+  });
+
   it('uses a separate mask for each gradient segment in one circle', () => {
     const { container } = render(
       <Circle
