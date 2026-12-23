@@ -168,7 +168,9 @@ const Circle: React.FC<ProgressProps> = (props) => {
 
     if (current > 0 && stepColor && typeof stepColor === 'object') {
       const stepsId = `${gradientId}-steps`;
-      const backdrop = <rect width="100%" height="100%" fill="black" />;
+      const backdrop = (
+        <rect width="100%" height="100%" fill="black" fillOpacity={1} stroke="none" />
+      );
       return (
         <>
           <CircleGradient

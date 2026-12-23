@@ -31,6 +31,7 @@ describe('Circle.conic', () => {
         percent={50}
         strokeColor={{ '0%': 'red', '100%': 'blue' }}
         classNames={{ track: 'custom-track' }}
+        fillOpacity={0}
       />,
     );
     const completed = container.querySelector('svg > g');
@@ -40,6 +41,9 @@ describe('Circle.conic', () => {
       return layer.getAttribute('stroke');
     });
     expect(strokes).toEqual(['white', 'none']);
+    const backdrops = container.querySelectorAll('mask rect');
+    expect(backdrops).toHaveLength(2);
+    backdrops.forEach((rect) => expect(rect).toHaveAttribute('fill-opacity', '1'));
     expect(container.querySelector('mask g')).toHaveStyle({ mixBlendMode: 'difference' });
   });
 
