@@ -132,7 +132,6 @@ const Circle: React.FC<ProgressProps> = (props) => {
     let stackPtg = 0;
     const segments = new Array(stepCount).fill(null).map<React.ReactNode>((_, index) => {
       const color = index <= current - 1 ? stepColor : railColor;
-      const stroke = color && typeof color === 'object' ? '#FFF' : undefined;
       const circleStyleForStack = getCircleStyle(
         perimeter,
         perimeterWithoutGap,
@@ -157,7 +156,6 @@ const Circle: React.FC<ProgressProps> = (props) => {
           r={radius}
           cx={halfSize}
           cy={halfSize}
-          stroke={stroke}
           strokeWidth={strokeWidth}
           opacity={1}
           style={{ ...circleStyleForStack, ...styles.track }}
@@ -168,8 +166,10 @@ const Circle: React.FC<ProgressProps> = (props) => {
       );
     });
 
-    // Paint completed steps through one mask so the gradient spans the full circle.
+    // Reuse the visible arcs as a white mask. A CSS stroke can still paint them
+    // directly over the gradient, including dark colors that hide a luminance mask.
     if (current > 0 && stepColor && typeof stepColor === 'object') {
+      const stepsId = `${gradientId}-steps`;
       return (
         <>
           <CircleGradient
@@ -178,8 +178,9 @@ const Circle: React.FC<ProgressProps> = (props) => {
             size={VIEW_BOX_SIZE}
             gapDegree={gapDegree}
           >
-            {segments.slice(0, current)}
+            <use href={`#${stepsId}`} stroke="#FFF" />
           </CircleGradient>
+          <g id={stepsId}>{segments.slice(0, current)}</g>
           {segments.slice(current)}
         </>
       );

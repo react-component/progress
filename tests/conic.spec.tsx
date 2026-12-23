@@ -10,7 +10,7 @@ describe('Circle.conic', () => {
     const { container, rerender } = render(
       <Circle steps={4} percent={50} strokeColor={color} railColor="grey" />,
     );
-    expect(container.querySelectorAll('mask circle')).toHaveLength(2);
+    expect(container.querySelectorAll('g circle')).toHaveLength(2);
     expect(container.querySelectorAll('foreignObject')).toHaveLength(1);
     expect(container.querySelector('foreignObject div div').getAttribute('style')).toContain(
       'conic-gradient(from 0deg, red 0%, blue 100%)',
@@ -18,10 +18,24 @@ describe('Circle.conic', () => {
     expect(container.querySelectorAll('svg > circle')).toHaveLength(2);
 
     rerender(<Circle steps={4} percent={100} strokeColor={color} />);
-    expect(container.querySelectorAll('mask circle')).toHaveLength(4);
+    expect(container.querySelectorAll('g circle')).toHaveLength(4);
     rerender(<Circle steps={4} percent={0} strokeColor={color} />);
     expect(container.querySelector('foreignObject')).toBeNull();
     expect(container.querySelectorAll('svg > circle')).toHaveLength(4);
+  });
+
+  it('keeps completed steps with a track class visible outside the mask', () => {
+    const { container } = render(
+      <Circle
+        steps={4}
+        percent={50}
+        strokeColor={{ '0%': 'red', '100%': 'blue' }}
+        classNames={{ track: 'custom-track' }}
+      />,
+    );
+    const completed = container.querySelector('svg > g');
+    expect(completed.querySelectorAll('.custom-track')).toHaveLength(2);
+    expect(container.querySelector('mask use').getAttribute('href')).toBe(`#${completed.id}`);
   });
 
   it('paints an explicit track stroke directly instead of masking it', () => {

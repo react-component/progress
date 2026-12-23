@@ -221,7 +221,7 @@ describe('Progress', () => {
       });
       const mask = container.querySelector('mask');
       expect(mask).not.toBeNull();
-      expect(mask.querySelectorAll('.rc-progress-circle-path')).toHaveLength(1);
+      expect(container.querySelectorAll('g .rc-progress-circle-path')).toHaveLength(1);
       expect(container.querySelector('foreignObject').getAttribute('mask')).toBe(
         `url(#${mask.id})`,
       );
