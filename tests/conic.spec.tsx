@@ -35,7 +35,12 @@ describe('Circle.conic', () => {
     );
     const completed = container.querySelector('svg > g');
     expect(completed.querySelectorAll('.custom-track')).toHaveLength(2);
-    expect(container.querySelector('mask use').getAttribute('href')).toBe(`#${completed.id}`);
+    const strokes = Array.from(container.querySelectorAll('mask use'), (layer) => {
+      expect(layer.getAttribute('href')).toBe(`#${completed.id}`);
+      return layer.getAttribute('stroke');
+    });
+    expect(strokes).toEqual(['white', 'none']);
+    expect(container.querySelector('mask g')).toHaveStyle({ mixBlendMode: 'difference' });
   });
 
   it('paints an explicit track stroke directly instead of masking it', () => {

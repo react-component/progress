@@ -166,10 +166,9 @@ const Circle: React.FC<ProgressProps> = (props) => {
       );
     });
 
-    // Reuse the visible arcs as a white mask. A CSS stroke can still paint them
-    // directly over the gradient, including dark colors that hide a luminance mask.
     if (current > 0 && stepColor && typeof stepColor === 'object') {
       const stepsId = `${gradientId}-steps`;
+      const backdrop = <rect width="100%" height="100%" fill="black" />;
       return (
         <>
           <CircleGradient
@@ -178,7 +177,14 @@ const Circle: React.FC<ProgressProps> = (props) => {
             size={VIEW_BOX_SIZE}
             gapDegree={gapDegree}
           >
-            <use href={`#${stepsId}`} stroke="#FFF" />
+            {/* Only mask in arcs that inherit their stroke. A CSS override paints
+                identically in both layers, so even translucent strokes cancel out. */}
+            {backdrop}
+            <use href={`#${stepsId}`} stroke="white" />
+            <g style={{ mixBlendMode: 'difference' }}>
+              {backdrop}
+              <use href={`#${stepsId}`} stroke="none" />
+            </g>
           </CircleGradient>
           <g id={stepsId}>{segments.slice(0, current)}</g>
           {segments.slice(current)}
