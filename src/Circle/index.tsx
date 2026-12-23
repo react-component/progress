@@ -3,7 +3,7 @@ import { clsx } from 'clsx';
 import { useId } from '@rc-component/util';
 import { defaultProps, useTransitionDuration } from '../common';
 import type { ProgressProps } from '../interface';
-import PtgCircle from './PtgCircle';
+import PtgCircle, { CircleGradient } from './PtgCircle';
 import { VIEW_BOX_SIZE, getCircleStyle } from './util';
 import getIndeterminateCircle from '../utils/getIndeterminateCircle';
 
@@ -128,9 +128,9 @@ const Circle: React.FC<ProgressProps> = (props) => {
     const stepPtg = 100 / stepCount;
 
     let stackPtg = 0;
-    return new Array(stepCount).fill(null).map<React.ReactNode>((_, index) => {
+    const segments = new Array(stepCount).fill(null).map<React.ReactNode>((_, index) => {
       const color = index <= current - 1 ? strokeColorList[0] : railColor;
-      const stroke = color && typeof color === 'object' ? `url(#${gradientId})` : undefined;
+      const stroke = color && typeof color === 'object' ? '#FFF' : undefined;
       const circleStyleForStack = getCircleStyle(
         perimeter,
         perimeterWithoutGap,
@@ -165,6 +165,25 @@ const Circle: React.FC<ProgressProps> = (props) => {
         />
       );
     });
+
+    // Paint completed steps through one mask so the gradient spans the full circle.
+    const stepColor = strokeColorList[0];
+    if (current > 0 && stepColor && typeof stepColor === 'object') {
+      return (
+        <>
+          <CircleGradient
+            color={stepColor}
+            gradientId={gradientId}
+            size={VIEW_BOX_SIZE}
+            gapDegree={gapDegree}
+          >
+            {segments.slice(0, current)}
+          </CircleGradient>
+          {segments.slice(current)}
+        </>
+      );
+    }
+    return segments;
   };
 
   return (

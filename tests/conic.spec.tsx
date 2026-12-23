@@ -5,6 +5,25 @@ import { render } from '@testing-library/react';
 import { Circle } from '../src';
 
 describe('Circle.conic', () => {
+  it('shares one gradient across completed steps and preserves the remaining rail', () => {
+    const color = { '0%': 'red', '100%': 'blue' };
+    const { container, rerender } = render(
+      <Circle steps={4} percent={50} strokeColor={color} railColor="grey" />,
+    );
+    expect(container.querySelectorAll('mask circle')).toHaveLength(2);
+    expect(container.querySelectorAll('foreignObject')).toHaveLength(1);
+    expect(container.querySelector('foreignObject div div').getAttribute('style')).toContain(
+      'conic-gradient(from 0deg, red 0%, blue 100%)',
+    );
+    expect(container.querySelectorAll('svg > circle')).toHaveLength(2);
+
+    rerender(<Circle steps={4} percent={100} strokeColor={color} />);
+    expect(container.querySelectorAll('mask circle')).toHaveLength(4);
+    rerender(<Circle steps={4} percent={0} strokeColor={color} />);
+    expect(container.querySelector('foreignObject')).toBeNull();
+    expect(container.querySelectorAll('svg > circle')).toHaveLength(4);
+  });
+
   it('should work', () => {
     const { asFragment } = render(
       <Circle

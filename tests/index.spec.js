@@ -219,9 +219,13 @@ describe('Progress', () => {
           />,
         );
       });
-      expect(
-        container.querySelectorAll('.rc-progress-circle-path')[0].getAttribute('stroke'),
-      ).toContain('url(');
+      const mask = container.querySelector('mask');
+      expect(mask).not.toBeNull();
+      expect(mask.querySelectorAll('.rc-progress-circle-path')).toHaveLength(1);
+      expect(container.querySelector('foreignObject').getAttribute('mask')).toBe(
+        `url(#${mask.id})`,
+      );
+      expect(container.querySelectorAll('.rc-progress-circle-path')[1].style.stroke).toBe('grey');
     });
     it('should steps works with gap', () => {
       const { container } = render(
