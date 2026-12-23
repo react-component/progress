@@ -11,15 +11,6 @@ const Block: React.FC<React.PropsWithChildren<BlockProps>> = ({ bg, children }) 
   <div style={{ width: '100%', height: '100%', background: bg }}>{children}</div>
 );
 
-function getPtgColors(color: Record<string, string | boolean>, scale: number) {
-  return Object.keys(color).map((key) => {
-    const parsedKey = parseFloat(key);
-    const ptgKey = `${Math.floor(parsedKey * scale)}%`;
-
-    return `${color[key]} ${ptgKey}`;
-  });
-}
-
 export interface ColorGradientProps {
   prefixCls: string;
   className?: string;
@@ -80,8 +71,15 @@ const PtgCircle = React.forwardRef<SVGCircleElement, ColorGradientProps>((props,
 
   const fromDeg = gapDegree ? `${180 + gapDegree / 2}deg` : '0deg';
 
-  const conicColors = getPtgColors(color, (360 - gapDegree) / 360);
-  const linearColors = getPtgColors(color, 1);
+  const stops = Object.entries(color)
+    .map(([key, value]) => ({ offset: parseFloat(key), value }))
+    .filter(({ offset, value }) => Number.isFinite(offset) && typeof value === 'string')
+    .sort((a, b) => a.offset - b.offset);
+  const getPtgColors = (scale: number) =>
+    stops.map(({ offset, value }) => `${value} ${Math.floor(offset * scale)}%`);
+
+  const conicColors = getPtgColors((360 - gapDegree) / 360);
+  const linearColors = getPtgColors(1);
 
   const conicColorBg = `conic-gradient(from ${fromDeg}, ${conicColors.join(', ')})`;
   const linearColorBg = `linear-gradient(to ${gapDegree ? 'bottom' : 'top'}, ${linearColors.join(
