@@ -127,14 +127,13 @@ const Circle: React.FC<ProgressProps> = (props) => {
     const current = Math.round(stepCount * (percentList[0] / 100));
     const stepPtg = 100 / stepCount;
 
-    let stackPtg = 0;
     return new Array(stepCount).fill(null).map<React.ReactNode>((_, index) => {
       const color = index <= current - 1 ? strokeColorList[0] : railColor;
       const stroke = color && typeof color === 'object' ? `url(#${gradientId})` : undefined;
       const circleStyleForStack = getCircleStyle(
         perimeter,
         perimeterWithoutGap,
-        stackPtg,
+        index * stepPtg,
         stepPtg,
         rotateDeg,
         gapDegree,
@@ -144,9 +143,6 @@ const Circle: React.FC<ProgressProps> = (props) => {
         strokeWidth,
         stepGap,
       );
-      stackPtg +=
-        ((perimeterWithoutGap - (circleStyleForStack.strokeDashoffset as number) + stepGap) * 100) /
-        perimeterWithoutGap;
 
       return (
         <circle
