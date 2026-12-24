@@ -92,7 +92,7 @@ npm start
 | `percent` | number \| number[] | 0 | 进度百分比。数组会渲染多条轨道。 |
 | `prefixCls` | string | `'rc-progress'` | 前缀 className。 |
 | `railColor` | string | `'#D9D9D9'` | 导轨颜色。 |
-| `railWidth` | number | 1 | 导轨行程宽度。 |
+| `railWidth` | number | 1 | 导轨描边宽度。省略时默认值为 1，即使增大 `strokeWidth`，也不会随之改变；如需相同宽度，请将两者设置为相同的值。`Circle` 以离散步骤渲染时，所有分段均使用 `strokeWidth`。 |
 | `steps` | number \| { count: number; gap: number } | - | 以离散步骤渲染进度。 |
 | `strokeColor` | string \| Record<string, string \| boolean> \| Array<string \| Record<string, string \| boolean>> | `'#2db7f5'` | 轨道颜色、渐变对象或每条轨道的颜色。 |
 | `strokeLinecap` | `'round'` \| `'butt'` \| `'square'` | `'round'` | 描边端点样式。 |
