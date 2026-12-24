@@ -92,7 +92,7 @@ Then open `http://localhost:8000`.
 | `percent` | number \| number[] | 0 | Progress percent. Arrays render multiple tracks. |
 | `prefixCls` | string | `'rc-progress'` | Prefix class name. |
 | `railColor` | string | `'#D9D9D9'` | Rail color. |
-| `railWidth` | number | 1 | Rail stroke width. |
+| `railWidth` | number | 1 | Rail stroke width. When omitted, it defaults to 1 even if `strokeWidth` is increased; set both to the same value for equal widths. When `Circle` renders discrete steps, all segments use `strokeWidth` instead. |
 | `steps` | number \| { count: number; gap: number } | - | Render progress as discrete steps. |
 | `strokeColor` | string \| Record<string, string \| boolean> \| Array<string \| Record<string, string \| boolean>> | `'#2db7f5'` | Track color, gradient object, or per-track colors. |
 | `strokeLinecap` | `'round'` \| `'butt'` \| `'square'` | `'round'` | Stroke line cap. |
