@@ -1,4 +1,5 @@
 import React from 'react';
+import { getAnimationName } from '../common';
 
 interface IndeterminateOption {
   id: string;
@@ -13,7 +14,7 @@ export default ({ id, loading }: IndeterminateOption) => {
     };
   }
 
-  const animationName = `${id}-indeterminate-animate`;
+  const animationName = getAnimationName(id);
 
   return {
     indeterminateStyleProps: {

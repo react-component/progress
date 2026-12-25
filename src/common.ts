@@ -13,6 +13,12 @@ export const defaultProps: Partial<ProgressProps> = {
   loading: false,
 };
 
+// HTML ids (including React 18 useId values) need not be CSS identifiers.
+export function getAnimationName(id: string) {
+  const key = id.replace(/[^a-zA-Z0-9-]/g, (char) => `_${char.charCodeAt(0).toString(16)}_`);
+  return `rc-progress-${key}-indeterminate-animate`;
+}
+
 export const useTransitionDuration = (): SVGPathElement[] => {
   const pathsRef = useRef<SVGPathElement[]>([]);
   const prevTimeStamp = useRef(null);
