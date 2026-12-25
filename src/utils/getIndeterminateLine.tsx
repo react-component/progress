@@ -1,5 +1,6 @@
 import type { StrokeLinecapType } from '@/interface';
 import React from 'react';
+import { getAnimationName } from '../common';
 
 interface IndeterminateOption {
   id: string;
@@ -17,7 +18,7 @@ export default (options: IndeterminateOption) => {
       indeterminateStyleAnimation: null,
     };
   }
-  const animationName = `${id}-indeterminate-animate`;
+  const animationName = getAnimationName(id);
   const strokeDashOffset = 100 - (percent + (strokeLinecap === 'round' ? strokeWidth : 0));
 
   return {
@@ -30,7 +31,7 @@ export default (options: IndeterminateOption) => {
       <style>
         {`@keyframes ${animationName} {
             0% { stroke-dashoffset: 0; }
-            100% { stroke-dashoffset: -${strokeDashOffset};
+            100% { stroke-dashoffset: -${strokeDashOffset}; }
           }`}
       </style>
     ),

@@ -3,6 +3,24 @@ import { Circle, Line } from '../src';
 import { render } from '@testing-library/react';
 
 describe('(Circle | Line).indeterminate', () => {
+  it.each([Line, Circle])('uses a CSS identifier for the loading animation', (Component) => {
+    const { container } = render(
+      <>
+        <Component id=":r0:" loading />
+        <Component id="1.progress" loading />
+      </>,
+    );
+    const names = Array.from(container.querySelectorAll('svg'), (svg) => {
+      const css = svg.querySelector('style').textContent;
+      const name = css.match(/@keyframes (\S+)/)[1];
+      expect(name).toMatch(/^[a-zA-Z_][a-zA-Z0-9_-]*$/);
+      expect(svg.querySelector('[class$="-path"]').getAttribute('style')).toContain(name);
+      return name;
+    });
+    expect(new Set(names).size).toBe(2);
+    expect(container.querySelector('svg').id).toBe(':r0:');
+  });
+
   describe('Line', () => {
     it('should render indeterminate style', () => {
       const { container, rerender } = render(<Line loading />);
