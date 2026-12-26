@@ -46,6 +46,15 @@ describe('Circle.conic', () => {
     expect(angular.getAttribute('style')).toContain('green 0%, red 15%, blue 75%');
   });
 
+  it('keeps nearby fractional stops distinct when scaling for a gap', () => {
+    const { container } = render(
+      <Circle percent={100} gapDegree={90} strokeColor={{ '20.2%': 'red', '20.4%': 'blue' }} />,
+    );
+    const [linear, angular] = container.querySelectorAll('foreignObject div');
+    expect(linear.getAttribute('style')).toContain('red 20.2%, blue 20.4%');
+    expect(angular.getAttribute('style')).toContain('red 15.15%, blue 15.3%');
+  });
+
   it('uses a separate mask for each gradient segment in one circle', () => {
     const { container } = render(
       <Circle

@@ -75,11 +75,11 @@ const PtgCircle = React.forwardRef<SVGCircleElement, ColorGradientProps>((props,
     .map(([key, value]) => ({ offset: parseFloat(key), value }))
     .filter(({ offset, value }) => Number.isFinite(offset) && typeof value === 'string')
     .sort((a, b) => a.offset - b.offset);
-  const getPtgColors = (scale: number) =>
-    stops.map(({ offset, value }) => `${value} ${Math.floor(offset * scale)}%`);
+  const getPtgColors = (degrees: number) =>
+    stops.map(({ offset, value }) => `${value} ${(offset * degrees) / 360}%`);
 
-  const conicColors = getPtgColors((360 - gapDegree) / 360);
-  const linearColors = getPtgColors(1);
+  const conicColors = getPtgColors(360 - gapDegree);
+  const linearColors = getPtgColors(360);
 
   const conicColorBg = `conic-gradient(from ${fromDeg}, ${conicColors.join(', ')})`;
   const linearColorBg = `linear-gradient(to ${gapDegree ? 'bottom' : 'top'}, ${linearColors.join(
