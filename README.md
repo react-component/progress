@@ -94,7 +94,7 @@ Then open `http://localhost:8000`.
 | `railColor` | string | `'#D9D9D9'` | Rail color. |
 | `railWidth` | number | 1 | Rail stroke width. |
 | `steps` | number \| { count: number; gap: number } | - | Render progress as discrete steps. |
-| `strokeColor` | string \| Record<string, string \| boolean> \| Array<string \| Record<string, string \| boolean>> | `'#2db7f5'` | Track color, gradient object, or per-track colors. |
+| `strokeColor` | string \| Record<string, string \| boolean> \| Array<string \| Record<string, string \| boolean>> | `'#2db7f5'` | Track color or per-track colors. Gradient objects are supported only by `Circle`; for `Line`, use a string or an array of strings. |
 | `strokeLinecap` | `'round'` \| `'butt'` \| `'square'` | `'round'` | Stroke line cap. |
 | `strokeWidth` | number | 1 | Track stroke width. |
 | `style` | React.CSSProperties | - | Root style. |
