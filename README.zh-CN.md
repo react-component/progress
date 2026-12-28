@@ -94,7 +94,7 @@ npm start
 | `railColor` | string | `'#D9D9D9'` | 导轨颜色。 |
 | `railWidth` | number | 1 | 导轨行程宽度。 |
 | `steps` | number \| { count: number; gap: number } | - | 以离散步骤渲染进度。 |
-| `strokeColor` | string \| Record<string, string \| boolean> \| Array<string \| Record<string, string \| boolean>> | `'#2db7f5'` | 轨道颜色、渐变对象或每条轨道的颜色。 |
+| `strokeColor` | string \| Record<string, string \| boolean> \| Array<string \| Record<string, string \| boolean>> | `'#2db7f5'` | 轨道颜色或每条轨道的颜色。渐变对象仅支持 `Circle`；`Line` 使用字符串或字符串数组。 |
 | `strokeLinecap` | `'round'` \| `'butt'` \| `'square'` | `'round'` | 描边端点样式。 |
 | `strokeWidth` | number | 1 | 轨道描边宽度。 |
 | `style` | React.CSSProperties | - | 根样式。 |
